@@ -1,0 +1,90 @@
+IMPOSTER - ONLINE MODE (a real website, friends anywhere)
+==========================================================
+
+THE SHORT VERSION
+  Online mode needs the game's server program running on a host that stays on, reachable from
+  the internet. The program is server.js (Node.js). You start it with:   node server.js --online
+  Players open your website, press Online, and make or join a ROOM. A room is one game with a
+  5-letter code (for example K7P2Q) and a share link. Many rooms can run at the same time.
+
+A DOMAIN (like blahajlite.fun) IS JUST AN ADDRESS
+  Buying a domain does not give you a place to run the program. You need two separate things:
+    1. A HOST: a computer on the internet that runs  node server.js --online  all the time.
+    2. (Optional) A DOMAIN: a nicer address that points to that host.
+  If you skip the domain, the host gives you a free address like  yourgame.onrender.com.
+  The game works the same either way.
+
+WHAT KIND OF HOST WORKS
+  It must be able to RUN a Node.js program, not only store files.
+    WORKS
+      * "App hosts" that run Node (Render, Railway, Fly.io and similar). You upload the folder
+        (usually through GitHub) and they run it and give you https. Some have a free plan.
+      * A small rented server (a "VPS"), a few dollars a month. Most control, most setup.
+    DOES NOT WORK
+      * Static hosting: GitHub Pages, plain Netlify, Cloudflare Pages, Google Sites.
+        They can only show files, so there would be nothing to connect players together.
+      * Cheap "shared web hosting" (cPanel/PHP): it generally cannot keep the live connections open.
+  Free plans change often and many "go to sleep" when nobody has visited for a while, so the
+  first person waits maybe 30-60 seconds for it to wake up. Check each host's CURRENT terms.
+
+STEPS (any app host that runs Node)
+  1. Put this folder on GitHub (a private repository is fine), or upload it if the host allows.
+  2. On the host, create a new "Web Service" from that repository.
+       Runtime / language:  Node (version 18 or newer)
+       Build command:       leave empty (there is nothing to build, no packages to install)
+       Start command:       node server.js --online        (or:  npm start)
+  3. The host sets the port for you (the program reads the PORT variable automatically).
+  4. When it is live, open the address it shows. Press Online -> Make a new room.
+     Send the room code or the link to friends. That is the whole setup.
+
+  The very first start tries to download the game's styling file once and then serves it
+  itself, so it does not depend on other websites afterwards.
+
+POINTING YOUR DOMAIN AT IT (optional)
+  1. In the host's dashboard, find "Custom domain" and add blahajlite.fun (and www if you like).
+  2. The host shows a DNS record to create (usually a CNAME, or an A record for the bare domain).
+  3. Log in to where you bought the domain, open its DNS settings, and add exactly that record.
+  4. Wait a little (minutes to a few hours). The host then gets the https padlock for you.
+  Some hosts want you to point the bare domain (blahajlite.fun) using an "A" or "ALIAS/ANAME"
+  record and www with a CNAME. Follow what your host's page says.
+
+ON YOUR OWN VPS (more work, always on)
+  Install Node 18+, copy this folder, run  node server.js --online  (keep it running with a
+  tool like pm2 or a systemd service), and put a web server such as Caddy in front of it to
+  provide https. Caddy example (replace the domain):
+        blahajlite.fun {
+            reverse_proxy localhost:8080
+        }
+  Add  flush_interval -1  inside reverse_proxy if live updates ever seem to arrive late.
+
+TRY IT ON YOUR OWN COMPUTER FIRST
+        node server.js --online
+  then open  http://localhost:8080  in a browser, press Online, make a room, and open the
+  room link in a second browser window (or a phone on the same Wi-Fi using your computer's IP).
+
+HOW A GAME WORKS ONLINE
+  * One person makes the room and is the HOST. The host's device runs the game and taps the votes.
+  * Friends join with the code or link and a name. Each phone shows that player's own card.
+  * Voting is still done out loud (on a voice call, in person, or in a group chat); the host
+    taps the result. The app does not carry voice or chat.
+  * Rooms disappear on their own after they have been empty for about two hours.
+  * If the server restarts (for example a redeploy), games in progress end. Nothing is saved
+    on the server: no accounts, no passwords, no stored names.
+
+SAFETY AND LIMITS (built in)
+  * A room can only be controlled by whoever made it (secret host key, per room).
+  * Room codes are 5 characters; trying lots of wrong codes gets slowed down.
+  * One person can only create a few rooms every few minutes; the server holds at most 500
+    rooms and 16 players per room. These limits are at the top of server.js if you want them changed.
+  * Use https (hosts do this automatically). Do not run a public server on plain http.
+
+INSTALLING AS AN APP (bonus)
+  Because a hosted site uses https, phones can "Add to Home Screen" / "Install app" from the
+  browser menu, and it opens full screen like an app. (This is separate from the Android
+  Studio project, which makes a downloadable APK.)
+
+WHAT HAS NOT BEEN TESTED
+  I tested the server and the game page together on one computer, with several simulated
+  players and several rooms at once. I could not test on a real hosting company's servers or
+  with real phones over the internet from here, so your first deployment is the real test.
+  If something behaves differently there, copy me the host's log/error text and I will fix it.

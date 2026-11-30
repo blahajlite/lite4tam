@@ -1,0 +1,13 @@
+{
+  "name": "imposter-party-server",
+  "version": "2.1.0",
+  "description": "Pass-and-play Imposter party game with LAN and online rooms. No dependencies.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js --online",
+    "lan": "node server.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}
